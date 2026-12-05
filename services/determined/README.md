@@ -1,6 +1,6 @@
 # Determined Configuration Files
 
-The cluster runs our fork, [WU-CVGL/determined](https://github.com/WU-CVGL/determined), version `0.44.0`, with its images `ghcr.io/wu-cvgl/determined-master` and `ghcr.io/wu-cvgl/determined-agent`. Install the fork's `det` CLI first (see [docs/01](../../docs/01_First-time_Setup_of_Cluster_Nodes.md#install-determined-ai-systemwide)). Keep the CLI on the master's version. Agents stay on an older release when a release changes only the master or the WebUI, as the fork's [distribution guide](https://github.com/WU-CVGL/determined/blob/main/docs/maintenance/distribution.md) states for each version (0.43.0: agents on 0.42.2, unchanged since). The fork has no version gate, so mixed versions work during a rolling agent upgrade; the fork's [hot upgrade guide](https://github.com/WU-CVGL/determined/blob/main/docs/maintenance/hot-upgrade.md) says which mixes were tested.
+The cluster runs our fork, [WU-CVGL/determined](https://github.com/WU-CVGL/determined), version `0.44.1`, with its images `ghcr.io/wu-cvgl/determined-master` and `ghcr.io/wu-cvgl/determined-agent`. Install the fork's `det` CLI first (see [docs/01](../../docs/01_First-time_Setup_of_Cluster_Nodes.md#install-determined-ai-systemwide)). Keep the CLI on the master's version. Agents stay on an older release when a release changes only the master or the WebUI, as the fork's [distribution guide](https://github.com/WU-CVGL/determined/blob/main/docs/maintenance/distribution.md) states for each version (0.43.0: agents on 0.42.2, unchanged since). The fork has no version gate, so mixed versions work during a rolling agent upgrade; the fork's [hot upgrade guide](https://github.com/WU-CVGL/determined/blob/main/docs/maintenance/hot-upgrade.md) says which mixes were tested.
 
 - [Configuration file](../system-configurations/etc/determined/master.yaml): a copy of the master's `master.yaml`, without secrets.
 
@@ -96,6 +96,8 @@ The master and the agents can be replaced while tasks run (hot upgrade) when the
 
 0.44.0 removes the TensorBoard task type and runs seven database migrations, and agents stay on 0.42.2. The upgrade deletes the TensorBoard task records with their logs, not their event files. Before step 1 replaces the 0.43.1 CLI, kill as an administrator every task that `det tensorboard list --all` lists, until it shows each one as `TERMINATED`; then take the dump ([Backups](#backups)). Remove `tensorboard_timeout` from the new `master.yaml`: the 0.44.0 master does not start with it. The migrations run before the master accepts agents and count toward the outage; the master then rebuilds the cluster usage history and keeps the earlier aggregates in `resource_aggregates_legacy`. A TensorBoard task still running at the swap keeps its container with no record in Determined: find and kill such containers on every agent host as the fork's [distribution guide](https://github.com/WU-CVGL/determined/blob/main/docs/maintenance/distribution.md) shows. Allocations from before the upgrade count as GPUs on the user pages only when their task container recorded GPUs; classify the rest with the administrator statements in the fork's [historical cluster usage guide](https://github.com/WU-CVGL/determined/blob/main/docs/manage/historical-cluster-usage-data.rst#user-pages).
 
+0.44.1 has no migration, and agents stay on 0.42.2. `GetAgents` can return each GPU's memory and power readings from the DCGM-Exporter. They need the exporters to run with the counters of [`default-counters.csv`](../node-exporter/default-counters.csv); a reading whose gauge is not exported is null.
+
 Time without a master: agents exit after about 145 s and Docker restarts them; once the master is back they reconnect and reattach their running task containers. Tasks that write output are killed after about 11 minutes without a master. Keep every master outage, also a restart after a configuration change, well under ten minutes.
 
 ### Rollback
@@ -120,6 +122,8 @@ docker exec -i determined_determined-db_1 bash -c 'dropdb -U postgres determined
 A rollback from 0.43.1 to 0.43.0 is the binary swap above. First end the TensorBoard tasks and the shells with the `tensorboard` service that started under 0.43.1: a 0.43.0 master does not send their token.
 
 A rollback from 0.44.0 is a restore, as from 0.43.0: stop the 0.44.0 master, restore the dump taken before the upgrade with the command above, start the 0.43.1 master and put the 0.43.1 CLI back on the login node. Agents stay. A 0.43.1 master on the upgraded database without the restore cannot start a shell with JupyterLab and does not enforce job privacy. Roll back further only from the restored 0.43.1.
+
+A rollback from 0.44.1 to 0.44.0 is the binary swap above, with the 0.44.0 CLI back on the login node.
 
 ## Agents
 
