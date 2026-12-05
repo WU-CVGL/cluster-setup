@@ -17,7 +17,7 @@ task_container_defaults:
   environment_variables:
     - NVIDIA_DRIVER_CAPABILITIES=all
     ## pip uses the cluster's PyPI cache on the supplementary services VM (docs/04, "PyPI cache")
-    ## at its address on the cluster's 100G LAN. The pool 64c128t_512_170hx_5060ti is not on that
+    ## at its address on the cluster's 100G LAN. The pool 64c128t_512_mixed_gpu is not on that
     ## network: its spec (services/determined/resource-pools/) sets the campus address instead.
     ## PIP_CONFIG_FILE=/dev/null turns off the image's own pip configuration files (the default
     ## image's dead extra index included); PIP_NO_CACHE_DIR=1 keeps the image's no-cache-dir.

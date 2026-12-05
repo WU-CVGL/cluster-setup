@@ -1,0 +1,15 @@
+# Dynamic pool for the s8030 agent.
+pool_name: 64c128t_512_mixed_gpu
+description: "AMD EPYC 7J13 (64 cores, 128 threads), 512 GB RAM. GPUs: 3x NVIDIA CMP 170HX, 1x NVIDIA GeForce RTX 4090, 1x NVIDIA GeForce RTX 5060 Ti, 1x NVIDIA GeForce RTX 5070 Ti."
+agent_reconnect_wait: 10m
+# A pool's own task_container_defaults start from built-in values for shm_size_bytes, network_mode
+# and preemption_timeout (the fork's dynamic-pools guide), so the master's are repeated here. The
+# host is not on the cluster's 100G LAN: pip reaches the PyPI cache at the VM's campus address.
+task_container_defaults:
+  shm_size_bytes: 17179869184
+  network_mode: bridge
+  add_capabilities:
+    - IPC_LOCK
+  environment_variables:
+    - PIP_INDEX_URL=http://10.0.1.68:5000/index/
+    - PIP_TRUSTED_HOST=10.0.1.68

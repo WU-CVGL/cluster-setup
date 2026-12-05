@@ -64,7 +64,7 @@ The `proxpi` service of the [all-in-one configuration](#all-in-one) runs [proxpi
 | From | Index URL |
 | :--- | :--- |
 | The nodes and the Determined tasks (100G LAN) | `http://192.168.233.8:5000/index/` |
-| Campus, and the tasks of pool `64c128t_512_170hx_5060ti` (its host is not on the LAN) | `http://10.0.1.68:5000/index/` |
+| Campus, and the tasks of pool `64c128t_512_mixed_gpu` (its host is not on the LAN) | `http://10.0.1.68:5000/index/` |
 
 The index is plain HTTP, so pip needs the host as a trusted host. On a node:
 
@@ -75,7 +75,7 @@ pip config set global.index-url http://192.168.233.8:5000/index/
 pip config set global.trusted-host 192.168.233.8
 ```
 
-In Determined tasks it is pip's default index: the master's [task container defaults](../services/system-configurations/etc/determined/master.yaml) set `PIP_INDEX_URL`, `PIP_TRUSTED_HOST`, `PIP_CONFIG_FILE=/dev/null` (the image's own pip configuration files no longer apply) and `PIP_NO_CACHE_DIR=1`. They use the campus address, which every pool reaches (the s8030 pool `64c128t_512_170hx_5060ti` is not on the cluster network). Inside a task, choose another index with `--index-url` or the task's `environment_variables` (an empty `PIP_INDEX_URL=` means pypi.org); `pip config set` fails there, as no configuration file is in use.
+In Determined tasks it is pip's default index: the master's [task container defaults](../services/system-configurations/etc/determined/master.yaml) set `PIP_INDEX_URL`, `PIP_TRUSTED_HOST`, `PIP_CONFIG_FILE=/dev/null` (the image's own pip configuration files no longer apply) and `PIP_NO_CACHE_DIR=1`. Most tasks use the 100G LAN address. The [s8030 pool spec](../services/determined/resource-pools/64c128t_512_mixed_gpu.yaml) sets the campus address for its tasks. Inside a task, choose another index with `--index-url` or the task's `environment_variables` (an empty `PIP_INDEX_URL=` means pypi.org); `pip config set` fails there, as no configuration file is in use.
 
 uv ignores pip's settings and has no cluster default; a lockfile made against pypi.org fails `uv sync --locked` with another index (`--frozen` works). To use the cache:
 

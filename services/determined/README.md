@@ -161,7 +161,7 @@ Start the new container with the same settings (`docker run` above, with the old
 | `128c256t_1536_4090_48` | 2x AMD Epyc 9554, 1536 GB RAM, RTX 4090 48G | node07 |
 | `128c256t_1536_6000Ada` | 2x AMD Epyc 9554, 1536 GB RAM, RTX 6000 Ada | node08 |
 | `64c128t_1024_170hx_64` | AMD Epyc 7J13, 1024 GB RAM, CMP 170HX | none; [restricted](#pool-access) |
-| `64c128t_512_170hx_5060ti` | AMD Epyc 7J13, 512 GB RAM, 3x CMP 170HX and 2x RTX 5060 Ti | s8030; [restricted](#pool-access) |
+| `64c128t_512_mixed_gpu` | AMD EPYC 7J13, 512 GB RAM, 3x CMP 170HX, 1x RTX 4090, 1x RTX 5060 Ti and 1x RTX 5070 Ti | s8030, [restricted](#pool-access) |
 | `temp` | none | none (for temporary use) |
 
 All of them are dynamic pools ([Dynamic resource pools](#dynamic-resource-pools)). The master also has the built-in `default` pool, which is static and empty: an agent without `DET_RESOURCE_POOL` joins it. Tasks that name no pool run in the default pools set in `master.yaml`: `48c96t_512_3090` with GPUs, `128c256t_1536_4090` without.
@@ -232,7 +232,8 @@ The spec of each pool is kept in [`resource-pools/`](resource-pools/); the datab
 - [`128c256t_1536_4090_48`](resource-pools/128c256t_1536_4090_48.yaml)
 - [`128c256t_1536_6000Ada`](resource-pools/128c256t_1536_6000Ada.yaml)
 - [`64c128t_1024_170hx_64`](resource-pools/64c128t_1024_170hx_64.yaml)
-- [`64c128t_512_170hx_5060ti`](resource-pools/64c128t_512_170hx_5060ti.yaml)
+- [`64c128t_512_mixed_gpu`](resource-pools/64c128t_512_mixed_gpu.yaml) — s8030
+- [`64c128t_512_170hx_5060ti`](resource-pools/64c128t_512_170hx_5060ti.yaml) — former s8030 pool, [restricted](#pool-access) with no agents or user grants
 - [`temp`](resource-pools/temp.yaml)
 
 ## Pool access
