@@ -109,7 +109,7 @@ sleep 60; nvidia-smi -i 0 -q -d MEMORY | grep -A 3 BAR1; docker stop bar1-hold
 
 ### What our fork changes
 
-[LingzheZhao/open-gpu-kernel-modules](https://github.com/LingzheZhao/open-gpu-kernel-modules) has two branches on top of aikitoria's `610.57.04-p2p-v3`: `610.57.04-p2p-fixes` (the general fixes below, a candidate for upstream) and `610.57.04-p2p-48g` (those fixes plus Method 3). The `615.71.09-p2p-48g` branch carries these fixes and Method 3 onto aikitoria's `615.71.09-p2p`. aikitoria has no branch for 620.73.04, the 620 driver in Ubuntu's repositories: `620.73.04-p2p-fixes` and `620.73.04-p2p-48g` apply the patches of aikitoria's `620.85.02-p2p` to the 620.73.04 release, then the same fixes, and Method 3 on `-48g`. Compared with aikitoria v3 and duanyll's port:
+[LingzheZhao/open-gpu-kernel-modules](https://github.com/LingzheZhao/open-gpu-kernel-modules) has two branches on top of aikitoria's `610.57.04-p2p-v3`: `610.57.04-p2p-fixes` (the general fixes below, a candidate for upstream) and `610.57.04-p2p-48g` (those fixes plus Method 3). The `615.71.09-p2p-48g` branch carries these fixes and Method 3 onto aikitoria's `615.71.09-p2p`. `620.73.04-p2p-fixes` and `620.73.04-p2p-48g` apply the patches of aikitoria's `620.85.02-p2p` to the 620.73.04 release, then the same fixes, and Method 3 on `-48g`. Compared with aikitoria v3 and duanyll's port:
 
 - **No false P2P.** When BAR1 P2P is not possible for a pair, the driver reports no P2P instead of advertising it and failing at the first peer mapping (NCCL crashed on the 48 GB cards).
 - **Managed memory is safe.** Cross-GPU `cudaMallocManaged` no longer faults the GPUs or corrupts memory ([below](#managed-memory-uvm)).
