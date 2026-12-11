@@ -590,6 +590,14 @@ sudo sysctl -p
 
 ### Configure RDMA
 
+Use the kernel's inbox `mlx5` driver and Ubuntu's RDMA userspace, not Mellanox OFED: its kernel modules do not build for every kernel update.
+
+```bash
+sudo apt install rdma-core ibverbs-providers ibverbs-utils infiniband-diags rdmacm-utils
+```
+
+To remove an installed OFED, run `sudo /usr/sbin/ofed_uninstall.sh --dry-run`, then `--force`, and install the packages above. If `/usr/src/ofa_kernel` is left and `dpkg -S /usr/src/ofa_kernel` names no package, move it out of `/usr/src`; the NVIDIA DKMS build fails at `modpost` while it is there.
+
 Add these lines to `/etc/modules`
 
 ```conf

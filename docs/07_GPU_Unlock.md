@@ -1,6 +1,6 @@
 # GPU Tensor Unlock
 
-This guide covers the tensor-speed selector unlock for RTX 3090 and RTX 4090 GPUs on Ubuntu 22.04 with `initramfs-tools`. The unlock module must finish its firmware transaction and device reset before NVIDIA initializes each selected GPU.
+This guide covers the tensor-speed selector unlock for RTX 3090 and RTX 4090 GPUs on Ubuntu 22.04 and 24.04 with `initramfs-tools`. The unlock module must finish its firmware transaction and device reset before NVIDIA initializes each selected GPU.
 
 ## Sources
 
@@ -10,6 +10,8 @@ Use the source matching the GPU and pin the revision used to build the packages.
 | --- | --- |
 | RTX 3090 | [Zagitta/gpu-unlock 1.0.0](https://github.com/Zagitta/gpu-unlock/tree/af28cbbfd3d922a659227ecfb7369adfd924cf03) |
 | RTX 4090, including modified 48 GB cards | [JustAResearcher/gpu-unlock-ada 1.1.1](https://github.com/JustAResearcher/gpu-unlock-ada/tree/d28c485418c3d9d034cd4bac19200bc33dd3453b) |
+
+The unlock runs before the NVIDIA driver loads and does not depend on its version: the same packages run with NVIDIA 610.57.04, 615.71.09 and 620.73.04. DKMS builds the module for each installed kernel. Zagitta/gpu-unlock 2.0 also lists the RTX 4090, as experimental; the RTX 4090 nodes keep gpu-unlock-ada.
 
 Follow the selected upstream build instructions and retain firmware input checksum verification. Use the Python and Debian packaging dependencies required by that revision.
 
