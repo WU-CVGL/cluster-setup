@@ -1,6 +1,6 @@
 # Determined Configuration Files
 
-The cluster runs our fork, [WU-CVGL/determined](https://github.com/WU-CVGL/determined), version `0.45.0`, with its images `ghcr.io/wu-cvgl/determined-master` and `ghcr.io/wu-cvgl/determined-agent`. Install the fork's `det` CLI first (see [docs/01](../../docs/01_First-time_Setup_of_Cluster_Nodes.md#install-determined-ai-systemwide)). Keep the CLI on the master's version. Agents stay on an older release when a release changes only the master or the WebUI, as the fork's [distribution guide](https://github.com/WU-CVGL/determined/blob/main/docs/maintenance/distribution.md) states for each version (0.43.0: agents on 0.42.2, unchanged since). The fork has no version gate, so mixed versions work during a rolling agent upgrade; the fork's [hot upgrade guide](https://github.com/WU-CVGL/determined/blob/main/docs/maintenance/hot-upgrade.md) says which mixes were tested.
+The cluster runs our fork, [WU-CVGL/determined](https://github.com/WU-CVGL/determined), version `0.46.0`, with its images `ghcr.io/wu-cvgl/determined-master` and `ghcr.io/wu-cvgl/determined-agent`. Install the fork's `det` CLI first (see [docs/01](../../docs/01_First-time_Setup_of_Cluster_Nodes.md#install-determined-ai-systemwide)). Keep the CLI on the master's version. Agents stay on an older release when a release changes only the master or the WebUI, as the fork's [distribution guide](https://github.com/WU-CVGL/determined/blob/main/docs/maintenance/distribution.md) states for each version (0.43.0: agents on 0.42.2, unchanged since). The fork has no version gate, so mixed versions work during a rolling agent upgrade; the fork's [hot upgrade guide](https://github.com/WU-CVGL/determined/blob/main/docs/maintenance/hot-upgrade.md) says which mixes were tested.
 
 - [Configuration file](../system-configurations/etc/determined/master.yaml): a copy of the master's `master.yaml`, without secrets.
 
@@ -100,6 +100,8 @@ The master and the agents can be replaced while tasks run (hot upgrade) when the
 
 0.45.0 adds a table for disabled agents. Agents can stay on 0.42.2. Update the exporters before the master and the MCP client afterwards. `GetAgents` reports total memory and the configured and maximum power limits. Task measurements are available through `GetTaskResources`.
 
+0.46.0 adds independent Resources sharing. Its cluster policy starts with the Logs settings. Existing jobs have no explicit Resources audience, so readers with title and task access may see historical charts even when logs are private. Upgrade the master before the MCP client. Agents can stay on 0.42.2.
+
 Time without a master: agents exit after about 145 s and Docker restarts them; once the master is back they reconnect and reattach their running task containers. Tasks that write output are killed after about 11 minutes without a master. Keep every master outage, also a restart after a configuration change, well under ten minutes.
 
 ### Rollback
@@ -128,6 +130,8 @@ A rollback from 0.44.0 is a restore, as from 0.43.0: stop the 0.44.0 master, res
 A rollback from 0.44.1 to 0.44.0 is the binary swap above, with the 0.44.0 CLI back on the login node.
 
 For a rollback from 0.45.0, swap the master image and CLI back to 0.44.1. Check disabled agents after the swap, since 0.44.1 ignores the disable table.
+
+For a rollback from 0.46.0, restore the previous MCP client and swap the master image and CLI back to 0.45.0. The older master ignores Resources sharing settings.
 
 ## Agents
 
