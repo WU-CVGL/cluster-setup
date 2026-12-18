@@ -59,12 +59,12 @@ The HTTP/SOCKS5 proxies of the cluster run on this VM as the `xray-*` services o
 
 ## PyPI cache
 
-The `proxpi` service of the [all-in-one configuration](#all-in-one) runs [proxpi](https://github.com/EpicWink/proxpi), a caching proxy of the PyPI simple index ([notes](../services/proxpi/README.md)). It serves the BFSU mirror, with PyPI as a fallback for files the mirror lacks, and keeps the downloaded files in `services/proxpi/data/` on the VM's disk, up to `PROXPI_CACHE_SIZE` (50 GiB; the least-used files go first). Both upstreams are reached without the proxy.
+The `proxpi` service of the [all-in-one configuration](#all-in-one) runs [proxpi](https://github.com/EpicWink/proxpi), a caching proxy of the PyPI simple index ([notes](../services/proxpi/README.md)). It serves the BFSU mirror and keeps the downloaded files in `services/proxpi/data/` on the VM's disk, up to `PROXPI_CACHE_SIZE` (50 GiB; the least-used files go first). For a release missing from BFSU, use `pip install --index-url https://pypi.org/simple/ <package>`.
 
 | From | Index URL |
 | :--- | :--- |
 | The nodes and the Determined tasks (100G LAN) | `http://192.168.233.8:5000/index/` |
-| Campus, and the tasks of pool `64c128t_512_170hx_5060ti` (its host is not on the LAN) | `http://10.0.1.68:5000/index/` |
+| Campus and tasks on s8030 | `http://10.0.1.68:5000/index/` |
 
 The index is plain HTTP, so pip needs the host as a trusted host. On a node:
 
@@ -75,7 +75,7 @@ pip config set global.index-url http://192.168.233.8:5000/index/
 pip config set global.trusted-host 192.168.233.8
 ```
 
-In Determined tasks it is pip's default index: the master's [task container defaults](../services/system-configurations/etc/determined/master.yaml) set `PIP_INDEX_URL`, `PIP_TRUSTED_HOST`, `PIP_CONFIG_FILE=/dev/null` (the image's own pip configuration files no longer apply) and `PIP_NO_CACHE_DIR=1`. They use the campus address, which every pool reaches (the s8030 pool `64c128t_512_170hx_5060ti` is not on the cluster network). Inside a task, choose another index with `--index-url` or the task's `environment_variables` (an empty `PIP_INDEX_URL=` means pypi.org); `pip config set` fails there, as no configuration file is in use.
+In Determined tasks it is pip's default index: the master's [task container defaults](../services/system-configurations/etc/determined/master.yaml) set `PIP_INDEX_URL`, `PIP_TRUSTED_HOST`, `PIP_CONFIG_FILE=/dev/null` (the image's own pip configuration files no longer apply) and `PIP_NO_CACHE_DIR=1`. The defaults use the cluster LAN address. Pools on s8030 override it with the campus address. Inside a task, choose another index with `--index-url` or the task's `environment_variables` (an empty `PIP_INDEX_URL=` means pypi.org); `pip config set` fails there, as no configuration file is in use.
 
 uv ignores pip's settings and has no cluster default; a lockfile made against pypi.org fails `uv sync --locked` with another index (`--frozen` works). To use the cache:
 
